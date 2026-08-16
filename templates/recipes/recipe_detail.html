@@ -1,0 +1,306 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <!-- عنوان و اطلاعات اولیه -->
+        <div class="card shadow border-0 rounded-4 mb-4">
+            <div class="card-body p-4">
+                <h1 class="text-center mb-3">{{ recipe.title }}</h1>
+                
+                <!-- ===== نویسنده با عکس و نام کامل ===== -->
+                <div class="d-flex justify-content-between align-items-center text-muted">
+                    <div class="d-flex align-items-center">
+                        {% if recipe.author.profile.avatar %}
+                        <img src="{{ recipe.author.profile.avatar.url }}" 
+                             class="rounded-circle me-2" 
+                             style="width: 30px; height: 30px; object-fit: cover; border: 2px solid #28a745;">
+                        {% else %}
+                        <i class="bi bi-person-circle fs-5 me-2 text-success"></i>
+                        {% endif %}
+                        <small>
+                            <strong>{{ recipe.author.get_full_name|default:recipe.author.username }}</strong>
+                        </small>
+                    </div>
+                    <small><i class="bi bi-calendar3"></i> {{ recipe.created_date|date:"Y/m/d" }}</small>
+                </div>
+                <!-- ===== پایان نویسنده ===== -->
+                
+                <div class="d-flex justify-content-center gap-3 mt-3">
+                    <a href="{% url 'recipe_list' %}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                        <i class="bi bi-arrow-right"></i> بازگشت
+                    </a>
+                    
+                    {% if user.is_authenticated %}
+                    <button class="btn {% if is_favorite %}btn-danger{% else %}btn-outline-danger{% endif %} favorite-btn rounded-pill px-3" 
+                            data-recipe-id="{{ recipe.id }}">
+                        <i class="bi bi-heart{% if is_favorite %}-fill{% endif %}"></i>
+                        {% if is_favorite %}ذخیره شده{% else %}ذخیره{% endif %}
+                    </button>
+                    {% endif %}
+                </div>
+
+                <!-- دکمه‌های اشتراک‌گذاری -->
+                <div class="text-center mt-3">
+                    <div class="btn-group" role="group">
+                        <a href="https://t.me/share/url?url={{ request.build_absolute_uri }}&text={{ recipe.title }}" 
+                           target="_blank" class="btn btn-sm btn-outline-info rounded-pill px-3">
+                            <i class="bi bi-telegram"></i>
+                        </a>
+                        <a href="https://wa.me/?text={{ recipe.title }} - {{ request.build_absolute_uri }}" 
+                           target="_blank" class="btn btn-sm btn-outline-success rounded-pill px-3">
+                            <i class="bi bi-whatsapp"></i>
+                        </a>
+                        <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="copyToClipboard()">
+                            <i class="bi bi-link"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- دو ستونه مواد اولیه و طرز تهیه -->
+        <div class="row g-4">
+            <!-- ستون راست - مواد اولیه -->
+            <div class="col-md-5">
+                <div class="card shadow border-0 rounded-4 h-100">
+                    <div class="card-header bg-success text-white py-3 rounded-top-4">
+                        <h4 class="mb-0"><i class="bi bi-basket"></i> مواد اولیه</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        {% if recipe.ingredients %}
+                            <ul class="list-unstyled">
+                                {% for item in recipe.ingredients.splitlines %}
+                                    {% if item.strip %}
+                                        <li class="mb-3 pb-2 border-bottom border-success border-opacity-10">
+                                            <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                            {{ item }}
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="text-muted text-center py-4">مواد اولیه مشخص نشده است.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ستون چپ - طرز تهیه -->
+            <div class="col-md-7">
+                <div class="card shadow border-0 rounded-4">
+                    <div class="card-header bg-success text-white py-3 rounded-top-4">
+                        <h4 class="mb-0"><i class="bi bi-list-ol"></i> طرز تهیه</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        {% if recipe.instructions %}
+                            {% for step in recipe.instructions.splitlines %}
+                                {% if step.strip %}
+                                    <div class="step mb-4">
+                                        <div class="d-flex">
+                                            <span class="badge bg-success rounded-circle p-3 me-3 d-flex align-items-center justify-content-center" 
+                                                  style="width: 45px; height: 45px; font-size: 1.2rem;">
+                                                {{ forloop.counter }}
+                                            </span>
+                                            <div class="flex-grow-1">
+                                                <p class="mb-0">{{ step }}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted text-center py-4">طرز تهیه مشخص نشده است.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- تصویر غذا -->
+        {% if recipe.image %}
+        <div class="card shadow border-0 rounded-4 mt-4">
+            <div class="card-body text-center p-4">
+                <img src="{{ recipe.image.url }}" class="img-fluid rounded-4" style="max-height: 400px;" alt="{{ recipe.title }}">
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- تگ‌ها -->
+        {% if recipe.tags.all %}
+        <div class="card shadow border-0 rounded-4 mt-4">
+            <div class="card-body">
+                <h5 class="mb-3"><i class="bi bi-tags text-success"></i> تگ‌ها:</h5>
+                <div>
+                    {% for tag in recipe.tags.all %}
+                    <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-2 me-1">{{ tag.name }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- دکمه‌های ویرایش و حذف (فقط برای نویسنده) -->
+        {% if user == recipe.author %}
+        <div class="d-flex gap-2 justify-content-center mt-4">
+            <a href="{% url 'recipe_edit' recipe.pk %}" class="btn btn-outline-primary rounded-pill px-4">
+                <i class="bi bi-pencil"></i> ویرایش
+            </a>
+            <a href="{% url 'recipe_delete' recipe.pk %}" class="btn btn-outline-danger rounded-pill px-4">
+                <i class="bi bi-trash"></i> حذف
+            </a>
+        </div>
+        {% endif %}
+
+        {% if user.is_authenticated %}
+        <div class="mt-3 text-center">
+            <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3" 
+                    data-bs-toggle="modal" data-bs-target="#reportModal">
+                <i class="bi bi-flag"></i> گزارش
+            </button>
+        </div>
+
+        <!-- مودال گزارش ساده -->
+        <div class="modal fade" id="reportModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header bg-danger text-white">
+                        <h5 class="modal-title">
+                            <i class="bi bi-exclamation-triangle"></i> گزارش دستور
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>آیا این دستور مشکل دارد؟</p>
+                        <a href="{% url 'report_recipe' recipe.pk %}" class="btn btn-danger w-100">
+                            <i class="bi bi-send"></i> رفتن به صفحه گزارش
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- بخش نظرات -->
+        <div class="card shadow border-0 rounded-4 mt-4">
+            <div class="card-body">
+                <h4 class="mb-4"><i class="bi bi-chat-dots text-success"></i> نظرات ({{ comments.count }})</h4>
+                
+                {% for comment in comments %}
+                <div class="mb-4 pb-3 border-bottom">
+                    <div class="d-flex justify-content-between">
+                        <strong class="text-success">{{ comment.author.get_full_name|default:comment.author.username }}</strong>
+                        <small class="text-muted">{{ comment.created_date|date:"Y/m/d H:i" }}</small>
+                    </div>
+                    <p class="mt-2">{{ comment.text }}</p>
+                    
+                    <!-- دکمه پاسخ -->
+                    {% if user.is_authenticated %}
+                    <button class="btn btn-sm btn-link text-success p-0" onclick="showReplyForm('{{ comment.id }}')">
+                        ↪️ پاسخ
+                    </button>
+                    {% endif %}
+                    
+                    <!-- فرم پاسخ (مخفی) -->
+                    <div id="reply-form-{{ comment.id }}" style="display: none;" class="mt-3">
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="reply_to" value="{{ comment.id }}">
+                            <textarea name="text" class="form-control form-control-sm rounded-3" rows="2" placeholder="پاسخ شما..."></textarea>
+                            <div class="mt-2">
+                                <button type="submit" class="btn btn-sm btn-success rounded-pill px-3">ارسال پاسخ</button>
+                                <button type="button" class="btn btn-sm btn-secondary rounded-pill px-3" onclick="hideReplyForm('{{ comment.id }}')">انصراف</button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- نمایش پاسخ‌ها -->
+                    {% if comment.replies.all %}
+                    <div class="mt-3 me-4">
+                        {% for reply in comment.replies.all %}
+                        <div class="border-start border-success ps-3 mb-2">
+                            <div class="d-flex justify-content-between">
+                                <strong class="text-success">{{ reply.author.get_full_name|default:reply.author.username }}</strong>
+                                <small class="text-muted">{{ reply.created_date|date:"Y/m/d H:i" }}</small>
+                            </div>
+                            <p class="mb-0">{{ reply.text }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <p class="text-muted text-center py-4">هنوز نظری ثبت نشده است.</p>
+                {% endfor %}
+                
+                <!-- فرم نظر جدید -->
+                {% if user.is_authenticated %}
+                <div class="mt-4">
+                    <h5 class="mb-3">نظر خود را بنویسید:</h5>
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <textarea name="text" class="form-control rounded-3" rows="3" placeholder="متن نظر..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-success rounded-pill px-4">ارسال نظر</button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.step {
+    transition: all 0.3s ease;
+}
+.step:hover {
+    background: rgba(40, 167, 69, 0.05);
+    padding: 10px;
+    border-radius: 10px;
+}
+.badge {
+    font-size: 1rem;
+}
+.border-bottom {
+    border-bottom: 1px dashed rgba(40, 167, 69, 0.2) !important;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelector('.favorite-btn')?.addEventListener('click', function() {
+    fetch(`/recipe/{{ recipe.id }}/favorite/`, {
+        method: 'POST',
+        headers: {'X-CSRFToken': '{{ csrf_token }}'}
+    })
+    .then(response => response.json())
+    .then(data => {
+        if(data.is_favorite) {
+            this.classList.remove('btn-outline-danger');
+            this.classList.add('btn-danger');
+            this.innerHTML = '<i class="bi bi-heart-fill"></i> ذخیره شده';
+        } else {
+            this.classList.remove('btn-danger');
+            this.classList.add('btn-outline-danger');
+            this.innerHTML = '<i class="bi bi-heart"></i> ذخیره';
+        }
+    });
+});
+
+function copyToClipboard() {
+    navigator.clipboard.writeText(window.location.href);
+    alert('✅ لینک کپی شد!');
+}
+
+function showReplyForm(commentId) {
+    document.getElementById('reply-form-' + commentId).style.display = 'block';
+}
+
+function hideReplyForm(commentId) {
+    document.getElementById('reply-form-' + commentId).style.display = 'none';
+}
+</script>
+{% endblock %}

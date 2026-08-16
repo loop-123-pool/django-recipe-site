@@ -1,0 +1,166 @@
+<!-- templates/recipes/about.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+
+    <!-- هدر صفحه -->
+    <div class="text-center mb-5">
+        <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex p-4 mb-3">
+            <i class="bi bi-info-circle-fill text-success fs-1"></i>
+        </div>
+        <h1 class="display-4 fw-bold text-success">درباره ما</h1>
+        <p class="text-muted lead">آشنایی با سایت دستورپخت</p>
+    </div>
+
+    <!-- بخش اول: معرفی -->
+    <div class="row g-5 mb-5 align-items-center">
+        <div class="col-md-6">
+            <h2 class="fw-bold mb-3">🍳 دستورپخت چیست؟</h2>
+            <p class="text-muted lead">
+                سایت دستورپخت، اولین کتابخانه جامع دستورهای غذایی فارسی زبانان است.
+            </p>
+            <p class="text-muted">
+                این سایت با هدف ایجاد یک جامعه آنلاین برای علاقه‌مندان به آشپزی و غذا طراحی شده است.
+                کاربران می‌توانند دستورهای پخت خود را به اشتراک بگذارند، از دستورهای دیگران الهام بگیرند
+                و با یکدیگر تعامل داشته باشند.
+            </p>
+            <div class="mt-4">
+                <a href="{% url 'recipe_list' %}" class="btn btn-success rounded-pill px-4 me-2">
+                    <i class="bi bi-search"></i> مشاهده دستورها
+                </a>
+                <a href="{% url 'recipe_create' %}" class="btn btn-outline-success rounded-pill px-4">
+                    <i class="bi bi-plus-circle"></i> افزودن دستور
+                </a>
+            </div>
+        </div>
+        <div class="col-md-6 text-center">
+            <i class="bi bi-people fs-1 text-success"></i>
+            <h3 class="fw-bold mt-3">{{ total_users|default:"۰" }}</h3>
+            <p class="text-muted">کاربر فعال</p>
+            <i class="bi bi-journal fs-1 text-success"></i>
+            <h3 class="fw-bold mt-3">{{ total_recipes|default:"۰" }}</h3>
+            <p class="text-muted">دستور پخت</p>
+        </div>
+    </div>
+
+    <!-- بخش دوم: امکانات -->
+    <div class="row g-4 mb-5">
+        <div class="col-12">
+            <h2 class="fw-bold text-center mb-4">✨ امکانات سایت</h2>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0 rounded-4 hover-card p-3">
+                <div class="card-body text-center">
+                    <i class="bi bi-plus-circle fs-1 text-success"></i>
+                    <h5 class="fw-bold mt-3">افزودن دستور</h5>
+                    <p class="text-muted">کاربران می‌توانند دستورهای پخت خود را با تصویر و توضیحات کامل ثبت کنند.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0 rounded-4 hover-card p-3">
+                <div class="card-body text-center">
+                    <i class="bi bi-chat-dots fs-1 text-success"></i>
+                    <h5 class="fw-bold mt-3">نظرات و پاسخ‌ها</h5>
+                    <p class="text-muted">کاربران می‌توانند روی دستورها نظر بدهند و به نظرات دیگران پاسخ دهند.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0 rounded-4 hover-card p-3">
+                <div class="card-body text-center">
+                    <i class="bi bi-heart fs-1 text-success"></i>
+                    <h5 class="fw-bold mt-3">علاقه‌مندی‌ها</h5>
+                    <p class="text-muted">دستورهای مورد علاقه خود را ذخیره کنید و بعداً به آنها دسترسی داشته باشید.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0 rounded-4 hover-card p-3">
+                <div class="card-body text-center">
+                    <i class="bi bi-star fs-1 text-success"></i>
+                    <h5 class="fw-bold mt-3">امتیازدهی</h5>
+                    <p class="text-muted">به دستورها امتیاز بدهید و بهترین دستورها را پیدا کنید.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0 rounded-4 hover-card p-3">
+                <div class="card-body text-center">
+                    <i class="bi bi-tags fs-1 text-success"></i>
+                    <h5 class="fw-bold mt-3">تگ‌گذاری</h5>
+                    <p class="text-muted">دستورها را با تگ‌های مختلف دسته‌بندی کنید و به راحتی پیدا کنید.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0 rounded-4 hover-card p-3">
+                <div class="card-body text-center">
+                    <i class="bi bi-search fs-1 text-success"></i>
+                    <h5 class="fw-bold mt-3">جستجوی پیشرفته</h5>
+                    <p class="text-muted">با جستجوی مواد اولیه یا نام غذا، دستور مورد نظر را پیدا کنید.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- بخش سوم: تیم -->
+    <div class="row g-4">
+        <div class="col-12">
+            <h2 class="fw-bold text-center mb-4">👨‍🍳 تیم ما</h2>
+        </div>
+        
+        <!-- شما -->
+        <div class="col-md-6 mx-auto">
+            <div class="card text-center shadow-lg border-0 rounded-4 hover-card p-4 bg-success bg-opacity-10">
+                <div class="card-body">
+                    <div class="bg-success rounded-circle d-inline-flex p-3 mb-3">
+                        <i class="bi bi-person-fill text-white fs-1"></i>
+                    </div>
+                    <h3 class="fw-bold text-success">LOOP</h3>
+                    <p class="text-muted">توسعه‌دهنده و بنیان‌گذار</p>
+                    <p class="text-muted small">
+                        <i class="bi bi-geo-alt"></i> ایران
+                    </p>
+                    <div class="d-flex justify-content-center gap-3 mt-3">
+                        <a href="#" class="text-success fs-5"><i class="bi bi-github"></i></a>
+                        <a href="#" class="text-success fs-5"><i class="bi bi-linkedin"></i></a>
+                        <a href="#" class="text-success fs-5"><i class="bi bi-telegram"></i></a>
+                    </div>
+                    <div class="mt-3">
+                        <span class="badge bg-success rounded-pill px-3 py-2">بنیان‌گذار</span>
+                        <span class="badge bg-success rounded-pill px-3 py-2">توسعه‌دهنده ارشد</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- بخش چهارم: تماس -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card bg-success text-white shadow border-0 rounded-4">
+                <div class="card-body p-5 text-center">
+                    <h3 class="mb-3">📩 تماس با ما</h3>
+                    <p class="mb-4">برای ارتباط با ما، از طریق ایمیل زیر در ارتباط باشید.</p>
+                    <a href="mailto:info@recipe.com" class="btn btn-light text-success fw-bold px-4 py-2 rounded-pill">
+                        <i class="bi bi-envelope"></i> info@recipe.com
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<style>
+.hover-card {
+    transition: all 0.3s ease;
+}
+.hover-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 35px rgba(40, 167, 69, 0.15) !important;
+}
+</style>
+{% endblock %}

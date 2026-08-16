@@ -1,0 +1,279 @@
+<!-- templates/recipes/recipe_form.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card custom-card shadow-lg border-0 rounded-4">
+            <div class="card-body p-4">
+
+                <h2 class="card-title text-center mb-4 fw-bold">
+                    <i class="bi bi-plus-circle text-success"></i>
+                    {% if recipe %}✏️ ویرایش دستور{% else %}➕ افزودن دستور جدید{% endif %}
+                </h2>
+
+                <form method="post" enctype="multipart/form-data" id="recipeForm">
+                    {% csrf_token %}
+
+                    <!-- عنوان -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold fs-5">
+                            <i class="bi bi-type text-success"></i> عنوان:
+                        </label>
+                        <input type="text" name="title"
+                               class="form-control form-control-lg rounded-3 custom-input"
+                               placeholder="عنوان دستور"
+                               value="{{ form.title.value|default:'' }}" required>
+                    </div>
+
+                    <!-- ردیف اول -->
+                    <div class="row g-4 mb-4">
+
+                        <div class="col-md-6">
+                            <div class="custom-box">
+                                <label class="form-label fw-bold text-success">
+                                    <i class="bi bi-basket"></i> مواد اولیه
+                                </label>
+                                <textarea name="ingredients"
+                                          class="form-control custom-input textarea-fixed"
+                                          placeholder="آرد - ۲ پیمانه&#10;تخم‌مرغ - ۲ عدد&#10;شکر - ۱ پیمانه&#10;روغن - به میزان لازم">{{ form.ingredients.value|default:'' }}</textarea>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="custom-box">
+                                <label class="form-label fw-bold text-success">
+                                    <i class="bi bi-list-ol"></i> طرز تهیه
+                                </label>
+                                <textarea name="instructions"
+                                          class="form-control custom-input textarea-fixed"
+                                          placeholder="مرحله ۱: ...">{{ form.instructions.value|default:'' }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ردیف دوم -->
+                    <div class="row g-4">
+
+                        <div class="col-md-4">
+                            <div class="custom-box small-box">
+                                <label class="form-label fw-bold text-success mb-2">
+                                    <i class="bi bi-image"></i> عکس غذا
+                                </label>
+
+                                <input type="file" name="image"
+                                       class="form-control custom-input mb-2">
+
+                                <small class="text-muted">
+                                    <i class="bi bi-info-circle"></i> JPG, PNG, GIF
+                                </small>
+
+                                {% if recipe and recipe.image %}
+                                <div class="mt-2">
+                                    <img src="{{ recipe.image.url }}"
+                                         class="rounded shadow-sm"
+                                         style="height:50px;">
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- تگ‌ها -->
+                        <div class="col-md-8">
+                            <div class="custom-box small-box">
+                                <label class="form-label fw-bold text-success mb-2">
+                                    <i class="bi bi-tags"></i> تگ‌ها
+                                </label>
+
+                                <div class="tag-scroll">
+                                    <div class="d-flex flex-wrap gap-2">
+                                        {% for tag in tags %}
+                                        <div>
+                                            <input type="checkbox"
+                                                   name="tags"
+                                                   value="{{ tag.id }}"
+                                                   class="btn-check"
+                                                   id="tag{{ tag.id }}"
+                                                   {% if tag in selected_tags %}checked{% endif %}>
+                                            <label class="tag-btn"
+                                                   for="tag{{ tag.id }}">
+                                                <i class="bi bi-tag-fill me-1"></i>
+                                                {{ tag.name }}
+                                            </label>
+                                        </div>
+                                        {% empty %}
+                                        <div class="w-100 text-center text-muted py-3">
+                                            <i class="bi bi-inbox fs-4"></i>
+                                            <p class="mb-0">هنوز تگی وجود ندارد</p>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+
+                                <!-- افزودن تگ -->
+                                <div class="text-center mt-3">
+                                    <button type="button"
+                                            class="btn btn-outline-success rounded-pill px-4 add-tag-btn"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#addTagModal">
+                                        <i class="bi bi-plus-circle"></i>
+                                        افزودن تگ جدید
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- دکمه‌ها -->
+                    <div class="d-flex gap-3 mt-4">
+                        <button type="submit"
+                                class="btn btn-success flex-fill rounded-pill py-2 main-btn">
+                            <i class="bi bi-check-circle"></i>
+                            ذخیره دستور
+                        </button>
+
+                        <a href="{% url 'recipe_list' %}"
+                           class="btn btn-outline-secondary flex-fill rounded-pill py-2 main-btn">
+                            <i class="bi bi-x-circle"></i>
+                            انصراف
+                        </a>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- مودال افزودن تگ -->
+<div class="modal fade" id="addTagModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content custom-modal">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">
+                    <i class="bi bi-tag"></i> افزودن تگ جدید
+                </h5>
+                <button type="button"
+                        class="btn-close btn-close-white"
+                        data-bs-dismiss="modal"></button>
+            </div>
+
+            <form method="post" action="{% url 'add_tag' %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <input type="text"
+                           class="form-control custom-input"
+                           name="name"
+                           placeholder="مثلاً: ایرانی، دسر، فست‌فود"
+                           required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button"
+                            class="btn btn-secondary rounded-pill"
+                            data-bs-dismiss="modal">انصراف</button>
+                    <button type="submit"
+                            class="btn btn-success rounded-pill">
+                        ذخیره
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+
+/* کارت اصلی */
+.custom-card {
+    background: linear-gradient(145deg, #ffffff, #f8fff9);
+}
+
+/* باکس‌ها */
+.custom-box {
+    border: 2px solid #28a74530;
+    border-radius: 18px;
+    padding: 15px;
+    background: #fff;
+    transition: 0.3s;
+    height: 250px;
+}
+.small-box { height: 220px; }
+
+.custom-box:hover {
+    border-color: #28a745;
+    box-shadow: 0 8px 20px rgba(40,167,69,0.15);
+}
+
+/* ورودی‌ها */
+.custom-input {
+    border-radius: 12px;
+    transition: 0.3s;
+}
+.custom-input:focus {
+    border-color: #28a745;
+    box-shadow: 0 0 0 3px rgba(40,167,69,0.2);
+}
+
+/* textarea */
+.textarea-fixed {
+    height: 180px;
+    resize: none;
+}
+
+/* تگ‌ها */
+.tag-scroll {
+    height: 130px;
+    overflow-y: auto;
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 10px;
+}
+
+.btn-check { display: none; }
+
+.btn-check:checked + .tag-btn i {
+    color: white !important;
+}
+
+.tag-btn {
+    background: #fff;
+    border: 1px solid #28a74540;
+    padding: 6px 15px;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: 0.25s;
+    font-size: 0.9rem;
+}
+
+.tag-btn:hover {
+    background: #28a74515;
+    border-color: #28a745;
+}
+
+.btn-check:checked + .tag-btn {
+    background: linear-gradient(45deg,#28a745,#20c997);
+    color: #fff !important;
+    border-color: transparent;
+    box-shadow: 0 4px 12px rgba(40,167,69,0.3);
+}
+
+/* دکمه‌های اصلی */
+.main-btn {
+    transition: 0.3s;
+    font-weight: 500;
+}
+
+.main-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+/* مودال */
+.custom-modal {
+    border-radius: 20px;
+    border: none;
+}
+
+</style>
+
+{% endblock %}

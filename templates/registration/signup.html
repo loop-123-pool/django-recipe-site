@@ -1,0 +1,166 @@
+<!-- templates/registration/signup.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow border-0 rounded-4">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex p-3 mb-3">
+                        <i class="bi bi-person-plus fs-1 text-success"></i>
+                    </div>
+                    <h2 class="fw-bold">ایجاد حساب کاربری</h2>
+                    <p class="text-muted">برای شروع به اشتراک‌گذاری دستورهای خود، ثبت نام کنید</p>
+                </div>
+                
+                <!-- نمایش پیام‌ها -->
+                {% if messages %}
+                    {% for message in messages %}
+                    <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %} alert-dismissible fade show" role="alert">
+                        <i class="bi {% if message.tags == 'error' %}bi-exclamation-triangle{% else %}bi-check-circle{% endif %} me-2"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+                
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <!-- ===== نام (اجباری) ===== -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            نام <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" name="first_name" class="form-control" placeholder="نام" required>
+                    </div>
+                    
+                    <!-- ===== نام خانوادگی (اجباری) ===== -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            نام خانوادگی <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" name="last_name" class="form-control" placeholder="نام خانوادگی" required>
+                    </div>
+                    
+                    <!-- ===== نام کاربری (اجباری) ===== -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            نام کاربری <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+                            <input type="text" name="username" class="form-control" placeholder="نام کاربری" required>
+                        </div>
+                        <div class="form-text">حداقل ۳ کاراکتر - فقط حروف و اعداد</div>
+                    </div>
+                    
+                    <!-- ===== ایمیل (اجباری) ===== -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            ایمیل <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-envelope"></i></span>
+                            <input type="email" name="email" class="form-control" placeholder="example@email.com" required>
+                        </div>
+                    </div>
+                    
+                    <!-- ===== رمز عبور (اجباری) ===== -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            رمز عبور <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
+                            <input type="password" name="password1" class="form-control" placeholder="رمز عبور" required minlength="8">
+                        </div>
+                        <div class="form-text">حداقل ۸ کاراکتر - شامل حروف و اعداد</div>
+                    </div>
+                    
+                    <!-- ===== تکرار رمز عبور (اجباری) ===== -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            تکرار رمز عبور <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-lock-fill"></i></span>
+                            <input type="password" name="password2" class="form-control" placeholder="تکرار رمز عبور" required>
+                        </div>
+                    </div>
+                    
+                    <!-- ===== بیوگرافی (اختیاری) ===== -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            بیوگرافی <span class="text-muted small">(اختیاری)</span>
+                        </label>
+                        <textarea name="bio" class="form-control" rows="3" placeholder="درباره خودت بنویس... (اختیاری)"></textarea>
+                    </div>
+                    
+                    <!-- ===== عکس پروفایل (اختیاری) ===== -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            عکس پروفایل <span class="text-muted small">(اختیاری)</span>
+                        </label>
+                        <input type="file" name="avatar" class="form-control" accept="image/*">
+                        <div class="form-text">فرمت‌های مجاز: JPG, PNG, GIF - حداکثر ۵ مگابایت</div>
+                    </div>
+                    
+                    <!-- ===== دکمه ثبت‌نام ===== -->
+                    <button type="submit" class="btn btn-success w-100 py-2 mb-3 fw-bold rounded-pill">
+                        <i class="bi bi-check-circle"></i> ثبت نام
+                    </button>
+                    
+                    <!-- ===== لینک ورود ===== -->
+                    <p class="text-center text-muted mb-0">
+                        قبلاً ثبت نام کرده‌اید؟
+                        <a href="{% url 'login' %}" class="text-success text-decoration-none fw-bold">ورود</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .text-danger {
+        color: #dc3545 !important;
+    }
+    .form-text {
+        font-size: 0.85rem;
+        color: #6c757d;
+    }
+    .alert {
+        border-radius: 12px;
+        padding: 12px 20px;
+        border: none;
+    }
+    .alert-danger {
+        background-color: #f8d7da;
+        color: #721c24;
+        border-right: 4px solid #dc3545;
+    }
+    .alert-success {
+        background-color: #d4edda;
+        color: #155724;
+        border-right: 4px solid #28a745;
+    }
+    .input-group-text {
+        border-radius: 10px 0 0 10px;
+    }
+    .form-control {
+        border-radius: 0 10px 10px 0;
+    }
+    textarea {
+        border-radius: 10px !important;
+        resize: vertical;
+        min-height: 80px;
+    }
+    input[type="file"] {
+        border-radius: 10px;
+        padding: 10px;
+        background: #f8f9fa;
+    }
+</style>
+{% endblock %}

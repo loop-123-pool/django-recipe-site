@@ -1,0 +1,104 @@
+<!-- templates/accounts/edit_profile.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow border-0 rounded-4">
+            <div class="card-body p-4">
+                <div class="text-center mb-4">
+                    <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex p-3 mb-3">
+                        <i class="bi bi-person-gear text-success fs-1"></i>
+                    </div>
+                    <h2 class="fw-bold">ویرایش پروفایل</h2>
+                    <p class="text-muted">اطلاعات خود را به‌روزرسانی کنید</p>
+                </div>
+                
+                {% if messages %}
+                    {% for message in messages %}
+                    <div class="alert {% if message.tags == 'success' %}alert-success{% else %}alert-danger{% endif %} alert-dismissible fade show">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+                
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <!-- ستون اول: اطلاعات کاربر -->
+                        <div class="col-md-6">
+                            <h5 class="fw-bold text-success mb-3">اطلاعات شخصی</h5>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">نام کاربری</label>
+                                {{ user_form.username }}
+                                <div class="form-text text-muted">نام کاربری قابل تغییر نیست</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">نام</label>
+                                {{ user_form.first_name }}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">نام خانوادگی</label>
+                                {{ user_form.last_name }}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">ایمیل</label>
+                                {{ user_form.email }}
+                            </div>
+                        </div>
+                        
+                        <!-- ستون دوم: پروفایل و عکس -->
+                        <div class="col-md-6">
+                            <h5 class="fw-bold text-success mb-3">پروفایل</h5>
+                            
+                            <!-- نمایش عکس فعلی -->
+                            {% if user.profile.avatar %}
+                            <div class="text-center mb-3">
+                                <img src="{{ user.profile.avatar.url }}" 
+                                     class="rounded-circle img-thumbnail" 
+                                     style="width: 150px; height: 150px; object-fit: cover;">
+                            </div>
+                            {% endif %}
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">عکس پروفایل</label>
+                                {{ profile_form.avatar }}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">بیوگرافی</label>
+                                {{ profile_form.bio }}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex gap-2 mt-3">
+                        <button type="submit" class="btn btn-success flex-fill rounded-pill py-2">
+                            <i class="bi bi-check-circle"></i> ذخیره تغییرات
+                        </button>
+                        <a href="{% url 'profile' user.username %}" class="btn btn-outline-secondary flex-fill rounded-pill py-2">
+                            <i class="bi bi-x-circle"></i> انصراف
+                        </a>
+                    </div>
+                </form>
+                
+                <hr class="my-4">
+                
+                <!-- بخش تغییر رمز عبور -->
+                <div class="text-center">
+                    <p class="text-muted mb-2">می‌خواهید رمز عبور خود را تغییر دهید؟</p>
+                    <a href="{% url 'change_password' %}" class="btn btn-outline-danger rounded-pill px-4">
+                        <i class="bi bi-key"></i> تغییر رمز عبور
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

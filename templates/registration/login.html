@@ -1,0 +1,43 @@
+<!-- templates/registration/login.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card shadow">
+            <div class="card-body p-4">
+                <h2 class="text-center mb-4">🔐 ورود به سایت</h2>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                <form method="post" autocomplete="off">  
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label">نام کاربری:</label>
+                        <input type="text" name="username" class="form-control" id="id_username" 
+                               autocomplete="off" required>  
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="id_password" class="form-label">رمز عبور:</label>
+                        <input type="password" name="password" class="form-control" id="id_password" 
+                               autocomplete="new-password" required>  
+                    </div>
+                    
+                    {% if form.errors %}
+                    <div class="alert alert-danger">
+                        نام کاربری یا رمز عبور اشتباه است!
+                    </div>
+                    {% endif %}
+                    
+                    <button type="submit" class="btn btn-success w-100 py-2">
+                        ✅ ورود
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

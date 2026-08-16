@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow text-center">
+            <div class="card-body">
+                <h2 class="text-warning mb-4">⚠️ خروج از حساب</h2>
+                <p class="mb-4">آیا مطمئن هستید که می‌خواهید خارج شوید؟</p>
+                
+                <div class="d-flex gap-3 justify-content-center">
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">
+                            ✅ بله، خارج شو
+                        </button>
+                    </form>
+                    <a href="{% url 'recipe_list' %}" class="btn btn-secondary">
+                        ❌ انصراف
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
