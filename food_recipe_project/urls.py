@@ -19,6 +19,10 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 
+admin.site.site_header = 'مدیریت دستورپخت'
+admin.site.site_title = 'دستورپخت'
+admin.site.index_title = 'داشبورد مدیریت'
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('recipes.urls')),

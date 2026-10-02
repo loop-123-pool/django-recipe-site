@@ -13,111 +13,36 @@
     </div>
 
     {% if favorites %}
-    <!-- لیست دستورها - ۳ ستونه -->
     <div class="row g-4">
         {% for fav in favorites %}
         <div class="col-md-6 col-lg-4">
-            <div class="card recipe-card h-100 rounded-4 border-0 shadow-sm">
-
-                <!-- بخش تصویر -->
-                <div class="card-image-wrapper">
-                    {% if fav.recipe.image %}
-                        <img src="{{ fav.recipe.image.url }}"
-                             class="card-img-top"
-                             alt="{{ fav.recipe.title }}">
-                    {% else %}
-                        <div class="image-placeholder">
-                            <i class="bi bi-image fs-1 text-muted"></i>
-                        </div>
-                    {% endif %}
-
-                    <!-- تاریخ -->
-                    <span class="date-badge">
-                        <i class="bi bi-calendar3 me-1"></i>
-                        {{ fav.created_date|date:"Y/m/d" }}
-                    </span>
-
-                    <!-- قلب -->
-                    <span class="heart-badge" role="button" aria-label="حذف از علاقه‌مندی‌ها">
-                        <i class="bi bi-heart-fill"></i>
-                    </span>
+            <div class="card h-100 shadow-sm border-0 rounded-4 hover-card">
+                {% if fav.recipe.image %}
+                <img src="{{ fav.recipe.image.url }}" class="card-img-top rounded-top-4" alt="{{ fav.recipe.title }}" style="height: 200px; object-fit: cover;">
+                {% else %}
+                <div class="bg-light d-flex align-items-center justify-content-center rounded-top-4" style="height: 200px;">
+                    <i class="bi bi-image fs-1 text-muted"></i>
                 </div>
-
-                <!-- بدنه -->
-                <div class="card-body d-flex flex-column">
-
-                    <h5 class="fw-bold mb-2 text-truncate" title="{{ fav.recipe.title }}">
-                        {{ fav.recipe.title }}
-                    </h5>
-
-                    <p class="text-muted small recipe-text" title="{{ fav.recipe.instructions|striptags }}">
-                        {{ fav.recipe.instructions|striptags|truncatechars:120 }}
-                    </p>
-
-                    <!-- تگ‌ها با ارتفاع ثابت -->
-                    <div class="tags-wrapper">
-                        {% for tag in fav.recipe.tags.all|slice:":3" %}
-                            <span class="recipe-tag">{{ tag.name }}</span>
-                        {% endfor %}
-                        {% if fav.recipe.tags.count > 3 %}
-                            <span class="recipe-tag">+{{ fav.recipe.tags.count|add:"-3" }}</span>
-                        {% endif %}
-                    </div>
-
-                    <!-- پایین کارت -->
-                    <div class="card-footer-custom mt-auto">
-                        <small class="text-muted d-flex align-items-center gap-1">
-                            <i class="bi bi-person-circle"></i>
-                            {{ fav.recipe.author.username }}
+                {% endif %}
+                
+                <div class="card-body">
+                    <h5 class="card-title fw-bold text-dark">{{ fav.recipe.title }}</h5>
+                    <p class="card-text text-muted small">{{ fav.recipe.instructions|striptags|truncatechars:100 }}</p>
+                    <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+                        <small class="text-muted">
+                            <i class="bi bi-person-circle me-1"></i>
+                            {{ fav.recipe.author.get_full_name|default:fav.recipe.author.username }}
                         </small>
-
-                        <a href="{% url 'recipe_detail' fav.recipe.pk %}"
-                           class="btn btn-outline-success btn-sm rounded-pill px-3 d-flex align-items-center gap-1">
+                        <a href="{% url 'recipe_detail' fav.recipe.pk %}" class="btn btn-success btn-sm rounded-pill px-3">
                             مشاهده
-                            <i class="bi bi-arrow-left"></i>
+                            <i class="bi bi-arrow-left ms-1"></i>
                         </a>
                     </div>
-
                 </div>
             </div>
         </div>
         {% endfor %}
     </div>
-
-    <!-- صفحه‌بندی -->
-    {% if favorites.has_other_pages %}
-    <nav class="mt-5" aria-label="Page navigation">
-        <ul class="pagination justify-content-center">
-            {% if favorites.has_previous %}
-            <li class="page-item">
-                <a class="page-link rounded-pill mx-1" href="?page={{ favorites.previous_page_number }}">
-                    <i class="bi bi-chevron-right"></i> قبلی
-                </a>
-            </li>
-            {% endif %}
-
-            {% for num in favorites.paginator.page_range %}
-                {% if num == favorites.number %}
-                <li class="page-item active">
-                    <span class="page-link rounded-pill mx-1 bg-success border-success">{{ num }}</span>
-                </li>
-                {% elif num > favorites.number|add:'-3' and num < favorites.number|add:'3' %}
-                <li class="page-item">
-                    <a class="page-link rounded-pill mx-1" href="?page={{ num }}">{{ num }}</a>
-                </li>
-                {% endif %}
-            {% endfor %}
-
-            {% if favorites.has_next %}
-            <li class="page-item">
-                <a class="page-link rounded-pill mx-1" href="?page={{ favorites.next_page_number }}">
-                    بعدی <i class="bi bi-chevron-left"></i>
-                </a>
-            </li>
-            {% endif %}
-        </ul>
-    </nav>
-    {% endif %}
 
     {% else %}
     <!-- حالت خالی -->
@@ -125,7 +50,7 @@
         <div class="bg-light rounded-circle d-inline-flex p-5 mb-4">
             <i class="bi bi-heart fs-1 text-muted"></i>
         </div>
-        <h3 class="fw-bold mb-3">هنوز دستوری ذخیره نکردید!</h3>
+        <h3 class="fw-bold text-dark mb-3">هنوز دستوری ذخیره نکردید!</h3>
         <p class="text-muted mb-4">با کلیک روی قلب ❤️ کنار هر دستور، می‌توانید آن را به علاقه‌مندی‌ها اضافه کنید.</p>
         <a href="{% url 'recipe_list' %}" class="btn btn-success btn-lg rounded-pill px-5">
             <i class="bi bi-search me-2"></i>مشاهده دستورها
@@ -134,138 +59,32 @@
     {% endif %}
 </div>
 
-<!-- استایل اختصاصی -->
 <style>
-.recipe-card {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    transition: .35s ease;
-    height: 100%;
-}
-
-.recipe-card:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 20px 40px rgba(40,167,69,.15);
-}
-
-/* تصویر */
-.card-image-wrapper {
-    position: relative;
-}
-
-.card-img-top {
-    height: 220px;
-    object-fit: cover;
-    border-top-left-radius: 1rem;
-    border-top-right-radius: 1rem;
-}
-
-.image-placeholder {
-    height: 220px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    background:#f8f9fa;
-    border-top-left-radius: 1rem;
-    border-top-right-radius: 1rem;
-}
-
-/* تاریخ */
-.date-badge {
-    position:absolute;
-    top:15px;
-    right:15px;
-    background: linear-gradient(135deg,#28a745,#20c997);
-    color:#fff;
-    padding:6px 14px;
-    border-radius:50px;
-    font-size:12px;
-    box-shadow:0 5px 15px rgba(40,167,69,.3);
-    display: flex;
-    align-items: center;
-}
-
-/* قلب */
-.heart-badge {
-    position:absolute;
-    bottom:15px;
-    left:15px;
-    width:40px;
-    height:40px;
-    background:#fff;
-    border-radius:50%;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    color:#28a745;
-    box-shadow:0 5px 15px rgba(0,0,0,.15);
-    cursor: pointer;
-    transition: all 0.3s ease;
-}
-
-.heart-badge:hover {
-    background: #28a745;
-    color: white;
-    box-shadow: 0 5px 15px rgba(40,167,69,.5);
-}
-
-/* متن */
-.recipe-text {
-    min-height: 60px;
-    line-height: 1.4;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    display: -webkit-box;
-    /* -webkit-line-clamp: 3; */
-    -webkit-box-orient: vertical;
-}
-
-/* تگ‌ها */
-.tags-wrapper {
-    min-height: 40px;
-    margin-bottom: 15px;
-}
-
-.recipe-tag {
-    display: inline-block;
-    background: #f1f3f5;
-    color: #28a745;
-    padding: 4px 12px;
-    border-radius: 20px;
-    font-size: 12px;
-    margin: 2px 6px 2px 0;
-}
-
-/* پایین کارت */
-.card-footer-custom {
-    border-top: 1px solid #eee;
-    padding-top: 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-/* دکمه مشاهده */
-.btn-outline-success {
-    border-width: 2px;
-    font-weight: 500;
-    transition: all .3s ease;
-}
-
-.btn-outline-success:hover {
-    background: #28a745;
-    color: #fff;
-    transform: translateX(-4px);
-    box-shadow: 0 6px 18px rgba(40,167,69,.3);
-}
-
-/* ریسپانسیو */
-@media (max-width: 768px) {
-    .card-img-top,
-    .image-placeholder {
-        height: 180px;
+    .hover-card {
+        transition: all 0.3s ease;
+        background: white;
     }
-}
+    .hover-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 35px rgba(40, 167, 69, 0.15) !important;
+    }
+    .text-success {
+        color: #28a745 !important;
+    }
+    .text-dark {
+        color: #212529 !important;
+    }
+    .text-muted {
+        color: #6c757d !important;
+    }
+    .btn-success {
+        background: #28a745 !important;
+        color: white !important;
+        border: none !important;
+    }
+    .btn-success:hover {
+        background: #1e7e34 !important;
+        color: white !important;
+    }
 </style>
 {% endblock %}

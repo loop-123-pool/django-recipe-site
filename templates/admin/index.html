@@ -1,0 +1,73 @@
+<!-- templates/admin/index.html -->
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block content %}
+<div class="container-fluid p-0">
+
+    <!-- آمار کلی -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm rounded-4 text-center p-3">
+                <i class="bi bi-journal-text fs-1 text-success"></i>
+                <h3 class="fw-bold mt-2">{{ total_recipes|default:"0" }}</h3>
+                <p class="text-muted mb-0">دستور پخت</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm rounded-4 text-center p-3">
+                <i class="bi bi-people fs-1 text-primary"></i>
+                <h3 class="fw-bold mt-2">{{ total_users|default:"0" }}</h3>
+                <p class="text-muted mb-0">کاربران</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm rounded-4 text-center p-3">
+                <i class="bi bi-chat-dots fs-1 text-warning"></i>
+                <h3 class="fw-bold mt-2">{{ total_comments|default:"0" }}</h3>
+                <p class="text-muted mb-0">نظرات</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm rounded-4 text-center p-3">
+                <i class="bi bi-heart fs-1 text-danger"></i>
+                <h3 class="fw-bold mt-2">{{ total_favorites|default:"0" }}</h3>
+                <p class="text-muted mb-0">علاقه‌مندی‌ها</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- اپلیکیشن‌ها -->
+    {% for app in app_list %}
+    <div class="module" style="margin-bottom: 25px;">
+        <h2>{{ app.name }}</h2>
+        <table class="table table-hover mb-0">
+            <tbody>
+                {% for model in app.models %}
+                <tr>
+                    <td style="padding: 15px;">
+                        <strong>{{ model.name }}</strong>
+                    </td>
+                    <td style="text-align: center; padding: 15px;">
+                        {% if model.add_url %}
+                        <a href="{{ model.add_url }}" class="btn btn-sm btn-success rounded-pill">
+                            <i class="bi bi-plus-circle"></i> افزودن
+                        </a>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center; padding: 15px;">
+                        {% if model.admin_url %}
+                        <a href="{{ model.admin_url }}" class="btn btn-sm btn-outline-success rounded-pill">
+                            <i class="bi bi-pencil"></i> ویرایش
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endfor %}
+
+</div>
+{% endblock %}

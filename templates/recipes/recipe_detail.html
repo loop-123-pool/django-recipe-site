@@ -6,7 +6,7 @@
         <!-- عنوان و اطلاعات اولیه -->
         <div class="card shadow border-0 rounded-4 mb-4">
             <div class="card-body p-4">
-                <h1 class="text-center mb-3">{{ recipe.title }}</h1>
+                <h1 class="text-center mb-3 text-dark">{{ recipe.title }}</h1>
                 
                 <!-- ===== نویسنده با عکس و نام کامل ===== -->
                 <div class="d-flex justify-content-between align-items-center text-muted">
@@ -18,11 +18,11 @@
                         {% else %}
                         <i class="bi bi-person-circle fs-5 me-2 text-success"></i>
                         {% endif %}
-                        <small>
+                        <small class="text-dark">
                             <strong>{{ recipe.author.get_full_name|default:recipe.author.username }}</strong>
                         </small>
                     </div>
-                    <small><i class="bi bi-calendar3"></i> {{ recipe.created_date|date:"Y/m/d" }}</small>
+                    <small class="text-muted"><i class="bi bi-calendar3"></i> {{ recipe.created_date|date:"Y/m/d" }}</small>
                 </div>
                 <!-- ===== پایان نویسنده ===== -->
                 
@@ -64,15 +64,15 @@
             <!-- ستون راست - مواد اولیه -->
             <div class="col-md-5">
                 <div class="card shadow border-0 rounded-4 h-100">
-                    <div class="card-header bg-success text-white py-3 rounded-top-4">
-                        <h4 class="mb-0"><i class="bi bi-basket"></i> مواد اولیه</h4>
+                    <div class="card-header bg-success py-3 rounded-top-4">
+                        <h4 class="mb-0 text-white"><i class="bi bi-basket"></i> مواد اولیه</h4>
                     </div>
                     <div class="card-body p-4">
                         {% if recipe.ingredients %}
                             <ul class="list-unstyled">
                                 {% for item in recipe.ingredients.splitlines %}
                                     {% if item.strip %}
-                                        <li class="mb-3 pb-2 border-bottom border-success border-opacity-10">
+                                        <li class="mb-3 pb-2 border-bottom border-success border-opacity-10 text-dark">
                                             <i class="bi bi-check-circle-fill text-success me-2"></i>
                                             {{ item }}
                                         </li>
@@ -89,8 +89,8 @@
             <!-- ستون چپ - طرز تهیه -->
             <div class="col-md-7">
                 <div class="card shadow border-0 rounded-4">
-                    <div class="card-header bg-success text-white py-3 rounded-top-4">
-                        <h4 class="mb-0"><i class="bi bi-list-ol"></i> طرز تهیه</h4>
+                    <div class="card-header bg-success py-3 rounded-top-4">
+                        <h4 class="mb-0 text-white"><i class="bi bi-list-ol"></i> طرز تهیه</h4>
                     </div>
                     <div class="card-body p-4">
                         {% if recipe.instructions %}
@@ -98,12 +98,12 @@
                                 {% if step.strip %}
                                     <div class="step mb-4">
                                         <div class="d-flex">
-                                            <span class="badge bg-success rounded-circle p-3 me-3 d-flex align-items-center justify-content-center" 
+                                            <span class="badge bg-success rounded-circle p-3 me-3 d-flex align-items-center justify-content-center text-white" 
                                                   style="width: 45px; height: 45px; font-size: 1.2rem;">
                                                 {{ forloop.counter }}
                                             </span>
                                             <div class="flex-grow-1">
-                                                <p class="mb-0">{{ step }}</p>
+                                                <p class="mb-0 text-dark">{{ step }}</p>
                                             </div>
                                         </div>
                                     </div>
@@ -130,7 +130,7 @@
         {% if recipe.tags.all %}
         <div class="card shadow border-0 rounded-4 mt-4">
             <div class="card-body">
-                <h5 class="mb-3"><i class="bi bi-tags text-success"></i> تگ‌ها:</h5>
+                <h5 class="mb-3 text-dark"><i class="bi bi-tags text-success"></i> تگ‌ها:</h5>
                 <div>
                     {% for tag in recipe.tags.all %}
                     <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-2 me-1">{{ tag.name }}</span>
@@ -171,7 +171,7 @@
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body">
-                        <p>آیا این دستور مشکل دارد؟</p>
+                        <p class="text-dark">آیا این دستور مشکل دارد؟</p>
                         <a href="{% url 'report_recipe' recipe.pk %}" class="btn btn-danger w-100">
                             <i class="bi bi-send"></i> رفتن به صفحه گزارش
                         </a>
@@ -184,7 +184,7 @@
         <!-- بخش نظرات -->
         <div class="card shadow border-0 rounded-4 mt-4">
             <div class="card-body">
-                <h4 class="mb-4"><i class="bi bi-chat-dots text-success"></i> نظرات ({{ comments.count }})</h4>
+                <h4 class="mb-4 text-dark"><i class="bi bi-chat-dots text-success"></i> نظرات ({{ comments.count }})</h4>
                 
                 {% for comment in comments %}
                 <div class="mb-4 pb-3 border-bottom">
@@ -192,7 +192,7 @@
                         <strong class="text-success">{{ comment.author.get_full_name|default:comment.author.username }}</strong>
                         <small class="text-muted">{{ comment.created_date|date:"Y/m/d H:i" }}</small>
                     </div>
-                    <p class="mt-2">{{ comment.text }}</p>
+                    <p class="mt-2 text-dark">{{ comment.text }}</p>
                     
                     <!-- دکمه پاسخ -->
                     {% if user.is_authenticated %}
@@ -223,7 +223,7 @@
                                 <strong class="text-success">{{ reply.author.get_full_name|default:reply.author.username }}</strong>
                                 <small class="text-muted">{{ reply.created_date|date:"Y/m/d H:i" }}</small>
                             </div>
-                            <p class="mb-0">{{ reply.text }}</p>
+                            <p class="mb-0 text-dark">{{ reply.text }}</p>
                         </div>
                         {% endfor %}
                     </div>
@@ -236,7 +236,7 @@
                 <!-- فرم نظر جدید -->
                 {% if user.is_authenticated %}
                 <div class="mt-4">
-                    <h5 class="mb-3">نظر خود را بنویسید:</h5>
+                    <h5 class="mb-3 text-dark">نظر خود را بنویسید:</h5>
                     <form method="post">
                         {% csrf_token %}
                         <div class="mb-3">
@@ -252,20 +252,77 @@
 </div>
 
 <style>
-.step {
-    transition: all 0.3s ease;
-}
-.step:hover {
-    background: rgba(40, 167, 69, 0.05);
-    padding: 10px;
-    border-radius: 10px;
-}
-.badge {
-    font-size: 1rem;
-}
-.border-bottom {
-    border-bottom: 1px dashed rgba(40, 167, 69, 0.2) !important;
-}
+    .step {
+        transition: all 0.3s ease;
+    }
+    .step:hover {
+        background: rgba(40, 167, 69, 0.05);
+        padding: 10px;
+        border-radius: 10px;
+    }
+    .badge {
+        font-size: 1rem;
+    }
+    .border-bottom {
+        border-bottom: 1px dashed rgba(40, 167, 69, 0.2) !important;
+    }
+    
+    /* ===== اصلاح متن‌ها و دکمه‌ها ===== */
+    h1, h2, h3, h4, h5, h6 {
+        color: #212529 !important;
+    }
+    
+    .card-header.bg-success h4 {
+        color: white !important;
+    }
+    
+    .btn-success {
+        color: white !important;
+    }
+    
+    .btn-outline-success {
+        color: #28a745 !important;
+        border: 2px solid #28a745 !important;
+    }
+    
+    .btn-outline-success:hover {
+        background: #28a745 !important;
+        color: white !important;
+    }
+    
+    .badge {
+        color: #28a745 !important;
+        background: rgba(40, 167, 69, 0.1) !important;
+    }
+    
+    .badge.bg-success {
+        color: white !important;
+        background: #28a745 !important;
+    }
+    
+    .step p {
+        color: #212529 !important;
+    }
+    
+    .text-dark {
+        color: #212529 !important;
+    }
+    
+    .text-muted {
+        color: #6c757d !important;
+    }
+    
+    .text-success {
+        color: #28a745 !important;
+    }
+    
+    .card-body {
+        color: #212529 !important;
+    }
+    
+    .card-body p, .card-body li, .card-body span {
+        color: #212529 !important;
+    }
 </style>
 {% endblock %}
 

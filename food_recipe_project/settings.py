@@ -31,6 +31,7 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
+    'jazzmin',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -106,9 +107,9 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = 'fa-ir'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Asia/Tehran'
 
 USE_I18N = True
 
@@ -119,6 +120,9 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+
+STATICFILES_DIRS = []
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
@@ -131,3 +135,95 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 LOGIN_URL = '/accounts/login/'
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
+
+
+# ===== تنظیمات Jazzmin =====
+JAZZMIN_SETTINGS = {
+    "site_title": "پنل مدیریت دستورپخت",
+    "site_header": "مدیریت دستورپخت",
+    "site_brand": "🍳 دستورپخت",
+    "welcome_sign": "به پنل مدیریت خوش آمدید",
+    "copyright": "دستورپخت © ۱۴۰۵",
+    "search_model": ["auth.User", "recipes.Recipe"],
+    "show_ui_builder": False,
+    
+    # ===== منوی بالا =====
+    "topmenu_links": [
+        {"name": "خانه", "url": "admin:index", "permissions": ["auth.view_user"]},
+        {"name": "مشاهده سایت", "url": "/", "new_window": True},
+    ],
+    
+    # ===== منوی کناری =====
+    "show_sidebar": True,
+    "navigation_expanded": True,
+    "hide_apps": [],
+    "hide_models": [],
+    
+    # ===== آیکون‌ها =====
+    "icons": {
+        "auth": "fas fa-users-cog",
+        "auth.user": "fas fa-user",
+        "auth.Group": "fas fa-users",
+        "recipes.Recipe": "fas fa-utensils",
+        "recipes.Tag": "fas fa-tags",
+        "recipes.Comment": "fas fa-comments",
+        "recipes.Favorite": "fas fa-heart",
+        "recipes.Report": "fas fa-flag",
+        "accounts.Profile": "fas fa-id-card",
+    },
+    
+    # ===== ترتیب منو =====
+    "order_with_respect_to": [
+        "recipes",
+        "recipes.Recipe",
+        "recipes.Tag",
+        "recipes.Comment",
+        "recipes.Favorite",
+        "recipes.Report",
+        "auth",
+        "accounts",
+    ],
+    
+    # ===== لینک‌های سریع =====
+    "custom_links": {
+        "recipes": [{
+            "name": "افزودن دستور",
+            "url": "recipe_create",
+            "icon": "fas fa-plus",
+            "permissions": ["recipes.add_recipe"]
+        }]
+    },
+}
+
+# ===== تم رنگی =====
+JAZZMIN_UI_TWEAKS = {
+    "navbar_small_text": False,
+    "footer_small_text": False,
+    "body_small_text": False,
+    "brand_small_text": False,
+    "brand_colour": "navbar-success",
+    "accent": "accent-success",
+    "navbar": "navbar-success navbar-dark",
+    "no_navbar_border": False,
+    "navbar_fixed": True,
+    "layout_boxed": False,
+    "footer_fixed": False,
+    "sidebar_fixed": True,
+    "sidebar": "sidebar-dark-success",
+    "sidebar_nav_small_text": False,
+    "sidebar_disable_expand": False,
+    "sidebar_nav_child_indent": True,
+    "sidebar_nav_compact_style": False,
+    "sidebar_nav_legacy_style": False,
+    "sidebar_nav_flat_style": True,
+    "theme": "default",
+    "dark_mode_theme": None,
+    "button_classes": {
+        "primary": "btn-primary",
+        "secondary": "btn-secondary",
+        "info": "btn-info",
+        "warning": "btn-warning",
+        "danger": "btn-danger",
+        "success": "btn-success"
+    }
+}

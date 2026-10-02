@@ -1,0 +1,59 @@
+<!-- templates/admin/login.html -->
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block content %}
+<div class="login">
+    <div class="text-center mb-4">
+        <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex p-4 mb-3">
+            <i class="bi bi-shield-lock text-success" style="font-size: 3rem;"></i>
+        </div>
+        <h2 class="fw-bold text-success">پنل مدیریت</h2>
+        <p class="text-muted">لطفاً وارد شوید</p>
+    </div>
+    
+    {% if form.errors and not form.non_field_errors %}
+    <div class="alert alert-danger rounded-3">
+        {% if form.errors.items|length == 1 %}
+        لطفاً خطای زیر را اصلاح کنید.
+        {% else %}
+        لطفاً خطاهای زیر را اصلاح کنید.
+        {% endif %}
+    </div>
+    {% endif %}
+    
+    {% if form.non_field_errors %}
+    {% for error in form.non_field_errors %}
+    <div class="alert alert-danger rounded-3">
+        {{ error }}
+    </div>
+    {% endfor %}
+    {% endif %}
+    
+    <form method="post" id="login-form">
+        {% csrf_token %}
+        
+        <div class="mb-3">
+            <label class="form-label fw-bold">نام کاربری:</label>
+            <input type="text" name="username" class="form-control form-control-lg" required autofocus>
+        </div>
+        
+        <div class="mb-4">
+            <label class="form-label fw-bold">رمز عبور:</label>
+            <input type="password" name="password" class="form-control form-control-lg" required>
+        </div>
+        
+        <button type="submit" class="btn btn-success w-100 py-3 rounded-pill fw-bold">
+            <i class="bi bi-box-arrow-in-right"></i> ورود
+        </button>
+        
+        <input type="hidden" name="next" value="{{ next }}">
+    </form>
+    
+    <div class="text-center mt-4">
+        <a href="/" class="text-decoration-none text-muted">
+            <i class="bi bi-arrow-right"></i> بازگشت به سایت
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,39 +1,41 @@
+# recipes/admin.py
 from django.contrib import admin
-from .models import Tag, Recipe, Comment, Favorite
-from django.contrib.admin import AdminSite
+from .models import Tag, Recipe, Comment, Favorite, Report
 from django.db.models import Count, Avg
+from django.utils.html import format_html
 from django.contrib.auth.models import User
 
-# ===== اولین ثبت: فقط با @admin.register =====
 @admin.register(Tag)
 class TagAdmin(admin.ModelAdmin):
-    list_display = ['name']
+    list_display = ['name', 'recipe_count']
     search_fields = ['name']
+    list_per_page = 20
+    
+    def recipe_count(self, obj):
+        return obj.recipe_set.count()
+    recipe_count.short_description = 'تعداد دستورها'
 
-# ===== کلاس RecipeAdmin (فقط یک بار) =====
+
+@admin.register(Recipe)
 class RecipeAdmin(admin.ModelAdmin):
-    list_display = ['title', 'author', 'comments_count', 'favorites_count', 'created_date']
+    list_display = [
+        'title', 'author_display', 'created_date', 
+        'comments_count', 'favorites_count', 'tags_display'
+    ]
     list_filter = ['tags', 'created_date', 'author']
-    search_fields = ['title', 'content']
-    readonly_fields = ['created_date', 'updated_date']
+    search_fields = ['title', 'ingredients', 'instructions']
+    readonly_fields = ['created_date', 'updated_date', 'image_preview']
     filter_horizontal = ['tags']
     date_hierarchy = 'created_date'
-    
-    def comments_count(self, obj):
-        return obj.comments.count()
-    comments_count.short_description = 'تعداد نظرات'
-    
-    def favorites_count(self, obj):
-        return obj.favorited_by.count()
-    favorites_count.short_description = 'تعداد علاقه‌مندی‌ها'
+    list_per_page = 15
     
     fieldsets = (
         ('اطلاعات اصلی', {
-            'fields': ('title', 'author', 'content', 'image')
+            'fields': ('title', 'author', 'image', 'image_preview')
         }),
-        ('آمار و امتیازات', {
-            'fields': ('rating', 'total_ratings'),
-            'classes': ('collapse',)
+        ('مواد و طرز تهیه', {
+            'fields': ('ingredients', 'instructions'),
+            'classes': ('wide',)
         }),
         ('دسته‌بندی', {
             'fields': ('tags',),
@@ -44,62 +46,95 @@ class RecipeAdmin(admin.ModelAdmin):
             'classes': ('collapse',)
         }),
     )
+    
+    def author_display(self, obj):
+        return format_html(
+            '<strong>{}</strong><br><small>@{}</small>',
+            obj.author.get_full_name() or obj.author.username,
+            obj.author.username
+        )
+    author_display.short_description = 'نویسنده'
+    
+    def comments_count(self, obj):
+        return format_html(
+            '<span class="badge bg-success">{}</span>',
+            obj.comments.count()
+        )
+    comments_count.short_description = 'نظرات'
+    
+    def favorites_count(self, obj):
+        return format_html(
+            '<span class="badge bg-danger">{}</span>',
+            obj.favorited_by.count()
+        )
+    favorites_count.short_description = 'علاقه‌مندی'
+    
+    def tags_display(self, obj):
+        tags = obj.tags.all()[:3]
+        return format_html(
+            ' '.join([f'<span class="badge bg-info">{tag.name}</span>' for tag in tags])
+        )
+    tags_display.short_description = 'تگ‌ها'
+    
+    def image_preview(self, obj):
+        if obj.image:
+            return format_html(
+                '<img src="{}" style="max-height: 200px; border-radius: 10px;" />',
+                obj.image.url
+            )
+        return 'بدون تصویر'
+    image_preview.short_description = 'پیش‌نمایش'
 
-# ===== کلاس CommentAdmin =====
+
+@admin.register(Comment)
 class CommentAdmin(admin.ModelAdmin):
-    list_display = ['recipe', 'author', 'short_text', 'created_date', 'has_replies']
+    list_display = ['recipe_link', 'author', 'short_text', 'created_date', 'has_reply']
     list_filter = ['created_date', 'author']
-    search_fields = ['text', 'author__username', 'recipe__title']
-    actions = ['delete_selected_comments']
+    search_fields = ['text', 'author__username']
+    date_hierarchy = 'created_date'
+    list_per_page = 20
+    
+    def recipe_link(self, obj):
+        return format_html('<a href="/admin/recipes/recipe/{}/change/">{}</a>',
+                           obj.recipe.id, obj.recipe.title)
+    recipe_link.short_description = 'دستور'
     
     def short_text(self, obj):
         return obj.text[:50] + '...' if len(obj.text) > 50 else obj.text
-    short_text.short_description = 'متن نظر'
+    short_text.short_description = 'متن'
     
-    def has_replies(self, obj):
-        return hasattr(obj, 'replies') and obj.replies.count() > 0
-    has_replies.short_description = 'پاسخ دارد'
-    has_replies.boolean = True
-    
-    def delete_selected_comments(self, request, queryset):
-        count = queryset.count()
-        queryset.delete()
-        self.message_user(request, f'{count} نظر با موفقیت حذف شدند.')
-    delete_selected_comments.short_description = 'حذف نظرات انتخاب شده'
+    def has_reply(self, obj):
+        return obj.replies.count() > 0
+    has_reply.boolean = True
+    has_reply.short_description = 'پاسخ دارد'
 
 
-# ===== کلاس FavoriteAdmin =====   
+@admin.register(Favorite)
 class FavoriteAdmin(admin.ModelAdmin):
-    list_display = ['user', 'recipe', 'created_date']
+    list_display = ['user', 'recipe_link', 'created_date']
     list_filter = ['created_date']
     search_fields = ['user__username', 'recipe__title']
-
-# ===== ثبت مدل‌ها (فقط یک بار) =====
-admin.site.register(Recipe, RecipeAdmin)
-admin.site.register(Comment, CommentAdmin)
-admin.site.register(Favorite, FavoriteAdmin)
-
-# ===== پنل مدیریت اختصاصی (اختیاری) =====
-class MyAdminSite(AdminSite):
-    site_header = 'پنل مدیریت سایت دستورپخت'
-    site_title = 'دستورپخت'
-    index_title = 'داشبورد مدیریت'
+    list_per_page = 20
     
-    def get_app_list(self, request):
-        app_list = super().get_app_list(request)
-        
-        # آمار کلی
-        stats = {
-            'total_recipes': Recipe.objects.count(),
-            'total_users': User.objects.count(),
-            'total_comments': Comment.objects.count(),
-            'total_favorites': Favorite.objects.count(),
-            'avg_rating': Recipe.objects.filter(total_ratings__gt=0).aggregate(Avg('rating'))['rating__avg'] or 0,
-        }
-        
-        # اضافه کردن به context
-        for app in app_list:
-            if app['app_label'] == 'recipes':
-                app['stats'] = stats
-                
-        return app_list
+    def recipe_link(self, obj):
+        return format_html('<a href="/admin/recipes/recipe/{}/change/">{}</a>',
+                           obj.recipe.id, obj.recipe.title)
+    recipe_link.short_description = 'دستور'
+
+
+@admin.register(Report)
+class ReportAdmin(admin.ModelAdmin):
+    list_display = ['recipe_link', 'user', 'report_type', 'created_date', 'is_resolved']
+    list_filter = ['report_type', 'is_resolved', 'created_date']
+    search_fields = ['description', 'user__username']
+    actions = ['mark_as_resolved']
+    
+    def recipe_link(self, obj):
+        return format_html('<a href="/admin/recipes/recipe/{}/change/">{}</a>',
+                           obj.recipe.id, obj.recipe.title)
+    recipe_link.short_description = 'دستور'
+    
+    def mark_as_resolved(self, request, queryset):
+        queryset.update(is_resolved=True)
+        self.message_user(request, f'{queryset.count()} گزارش بررسی شد.')
+    mark_as_resolved.short_description = 'علامت‌گذاری به عنوان بررسی شده'

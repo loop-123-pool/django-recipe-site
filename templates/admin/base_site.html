@@ -1,0 +1,15 @@
+<!-- templates/admin/base_site.html -->
+{% extends "admin/base.html" %}
+{% load i18n %}
+
+{% block title %}{{ title }} | پنل مدیریت دستورپخت{% endblock %}
+
+{% block branding %}
+<h1 id="site-name">
+    <a href="{% url 'admin:index' %}">
+        🍳 پنل مدیریت دستورپخت
+    </a>
+</h1>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}
